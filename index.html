@@ -4921,7 +4921,7 @@ let GM=null,galP=0;
    fills the screen. Click it (or View project) to open its case study; click another piece
    on the wall to walk to it. */
 const G4={init:0,ok:false,x:0,xs:0,frames:[],vis:false,run:0,intro:null,started:false,dirty:1,hint:1};
-const G4S=3.7,G4YAW=-.26,G4H=4.6,G4PW=2.4,G4PH=2.4*675/1050,G4PY=1.95,G4GAP=.12,G4LH=2.4*220/1200;
+const G4S=3.2,G4YAW=0,G4H=4.6,G4PW=2.4,G4PH=2.4*675/1050,G4PY=1.95,G4GAP=.12,G4LH=2.4*220/1200;
 const G3N=()=>GAL.length;
 const g4P=i=>PROJECTS.find(x=>x.k===GAL[i]);
 function g4Text(){const i=galP,p=g4P(i);if(!p)return;
@@ -4965,8 +4965,248 @@ function g4Poster(i){const p=g4P(i),c=document.createElement('canvas');c.width=1
  x.fillStyle='#fff';x.font='700 68px '+G4F;const L=g4Wrap(x,T(p.t).toUpperCase(),880,3);const y0=675-84-34-L.length*72;L.forEach((l,j)=>x.fillText(l,84,y0+60+j*72));
  x.globalAlpha=.85;x.font='400 34px '+G4F;x.fillText(g4Wrap(x,T(p.sector),880,1)[0]||'',84,675-84);
  return g4Tex(c,false);}
-function g4Art(i){const k=GAL[i];if(!SHOTS[k])return g4Poster(i);const im=new Image(),t=new G4.TH.Texture(im);t.colorSpace=G4.TH.SRGBColorSpace;t.anisotropy=Math.min(8,G4.r.capabilities.getMaxAnisotropy());
- im.onload=()=>{t.needsUpdate=true;G4.dirty=1;};im.src=SHOTS[k];return t;}
+/* ---------- wall art: a different picture for every project ---------- */
+const G7={img:{},arts:[],cur:-1,last:0};
+const G7Z=(en,zh)=>LANG==='zh'?zh:en;
+function g7F(x,w,s){x.font=w+' '+s+'px '+G4F;}
+/* write text that never runs past maxW: shrink to min, then cut with … */
+function g7T(x,s,X,Y,w,size,maxW,col,align,min){let f=size;g7F(x,w,f);const lo=min||Math.round(size*.72);while(x.measureText(s).width>maxW&&f>lo){f-=1;g7F(x,w,f);}
+ if(x.measureText(s).width>maxW){while(s.length>1&&x.measureText(s+'…').width>maxW)s=s.slice(0,-1);s+='…';}
+ x.fillStyle=col;x.textAlign=align||'left';x.fillText(s,X,Y);x.textAlign='left';return x.measureText(s).width;}
+/* wrapped lines, each kept inside maxW */
+function g7L(x,s,X,Y,w,size,maxW,lh,maxL,col,align){g7F(x,w,size);const L=g4Wrap(x,s,maxW,maxL);x.fillStyle=col;x.textAlign=align||'left';L.forEach((l,j)=>x.fillText(l,X,Y+j*lh));x.textAlign='left';return L.length;}
+function g7Lin(x,x0,y0,x1,y1,st){const g=x.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,c])=>g.addColorStop(o,c));return g;}
+function g7Soft(x,X,Y,w,h,r,blur,a,dy,col){x.save();x.shadowColor='rgba(15,39,71,'+a+')';x.shadowBlur=blur;x.shadowOffsetY=dy;x.fillStyle=col||'#FFFFFF';g4RR(x,X,Y,w,h,r);x.fill();x.restore();}
+function g7Card(x,X,Y,w,h,r,col){g7Soft(x,X,Y,w,h,r,30,.16,10,col);}
+function g7Chip(x,s,X,Y,bg,fg,size,align){g7F(x,'600',size||13);const w=x.measureText(s).width+24,h=(size||13)+13,x0=align==='right'?X-w:X;x.fillStyle=bg;g4RR(x,x0,Y,w,h,h/2);x.fill();x.fillStyle=fg;x.textBaseline='middle';x.fillText(s,x0+12,Y+h/2+1);x.textBaseline='alphabetic';return w;}
+function g7Img(k){const im=G7.img[k];return im&&im.complete&&im.naturalWidth?im:null;}
+function g7Dot(x,X,Y,r,col){x.beginPath();x.arc(X,Y,r,0,Math.PI*2);x.fillStyle=col;x.fill();}
+const G7OK=['#E3F5EA','#1E7A46'],G7WARN=['#FFF1DD','#A35A00'];
+const G7ART={
+/* 01 laptop on a desk, a shipping document being read */
+customs:{img:'customs',anim:1,rest:null,draw(x,t){
+ x.fillStyle=g7Lin(x,0,0,0,540,[[0,'#EEF5FD'],[1,'#D9E8F8']]);x.fillRect(0,0,1050,540);
+ g7Dot(x,880,140,170,'rgba(255,255,255,.55)');
+ x.fillStyle=g7Lin(x,0,540,0,675,[[0,'#E3ECF7'],[1,'#CFDDEE']]);x.fillRect(0,540,1050,135);x.fillStyle='#C4D5EA';x.fillRect(0,540,1050,3);
+ g7Soft(x,130,512,790,12,6,26,.28,10,'#C9D4E2');
+ x.fillStyle='#1B2A41';g4RR(x,185,48,680,446,22);x.fill();
+ const im=g7Img('customs');if(im)x.drawImage(im,199,62,652,418);else{x.fillStyle='#F4F7FB';x.fillRect(199,62,652,418);}
+ g7Dot(x,525,55,3,'#3A4A63');
+ x.beginPath();x.moveTo(150,494);x.lineTo(900,494);x.lineTo(935,524);x.lineTo(115,524);x.closePath();x.fillStyle=g7Lin(x,0,494,0,524,[[0,'#E6ECF3'],[1,'#BCC8D7']]);x.fill();
+ x.fillStyle='#C5D0DD';g4RR(x,470,494,110,7,3);x.fill();
+ /* the paper document */
+ g7Card(x,46,300,214,272,12);
+ x.textBaseline='alphabetic';g7T(x,G7Z('BILL OF LADING','提单'),66,334,'700',15,170,'#0F2747');
+ x.fillStyle='#E3EAF3';[[66,356,150],[66,374,120],[66,392,160],[66,422,90],[150,422,66],[66,440,110],[150,440,66],[66,458,96],[150,458,66],[66,488,170],[66,506,130]].forEach(([a,b,w])=>{g4RR(x,a,b,w,7,3);x.fill();});
+ g7Chip(x,G7Z('AI read · 96%','AI 识别 · 96%'),66,528,G7OK[0],G7OK[1],13);
+ if(t!=null){const p=(t*.32)%1,y=318+p*236;x.save();g4RR(x,46,300,214,272,12);x.clip();
+  x.fillStyle=g7Lin(x,0,y-30,0,y,[[0,'rgba(94,154,216,0)'],[1,'rgba(94,154,216,.22)']]);x.fillRect(46,y-30,214,30);x.fillStyle='rgba(47,107,176,.75)';x.fillRect(46,y-2,214,3);x.restore();}
+ /* filed card */
+ g7Card(x,776,390,250,96,16);g7Dot(x,808,438,15,'#2FA36B');
+ x.strokeStyle='#FFFFFF';x.lineWidth=3.5;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(801,438);x.lineTo(806,444);x.lineTo(816,432);x.stroke();
+ g7L(x,G7Z('Filed to the national trade network','已提交国家贸易申报网络'),836,431,'600',14,176,20,2,'#0F2747');
+}},
+/* 02 two phones: snap the receipt, AI fills the claim */
+expense:{anim:1,rest:.7,draw(x,t){
+ x.fillStyle=g7Lin(x,0,0,1050,675,[[0,'#EEF1FC'],[1,'#D3DCF6']]);x.fillRect(0,0,1050,675);
+ g7Dot(x,160,580,250,'rgba(255,255,255,.45)');g7Dot(x,940,110,90,'rgba(255,255,255,.6)');
+ const ph=(X,Y)=>{g7Soft(x,X,Y,240,530,38,40,.25,16,'#13223A');x.fillStyle='#13223A';g4RR(x,X,Y,240,530,38);x.fill();};
+ /* phone A: camera */
+ ph(250,46);x.fillStyle='#2B3442';g4RR(x,260,56,220,510,30);x.fill();
+ x.fillStyle='#3A4556';g4RR(x,262,58,216,300,28);x.fill();
+ x.beginPath();x.moveTo(300,118);x.lineTo(440,118);x.lineTo(440,352);for(let k=0;k<10;k++){x.lineTo(440-k*14-7,360);x.lineTo(440-(k+1)*14,352);}x.closePath();x.fillStyle='#FFFFFF';x.fill();
+ g7T(x,G7Z('CITY HOTEL','城市酒店'),370,146,'700',14,120,'#0F2747','center');
+ x.fillStyle='#E3EAF3';[[314,162,112],[314,178,80],[314,206,70],[392,206,34],[314,222,82],[392,222,34],[314,238,60],[392,238,34],[314,256,112]].forEach(([a,b,w])=>{g4RR(x,a,b,w,6,3);x.fill();});
+ g7T(x,G7Z('TOTAL','合计'),314,292,'600',12,110,'#5B7391');g7T(x,'S$ 642.00',428,320,'700',17,112,'#0F2747','right');
+ const pa=t==null?1:.55+.45*Math.abs(Math.sin(t*2.2));x.strokeStyle='rgba(255,255,255,'+pa+')';x.lineWidth=3.5;x.lineCap='round';
+ [[288,106,1,1],[452,106,-1,1],[288,372,1,-1],[452,372,-1,-1]].forEach(([a,b,sx,sy])=>{x.beginPath();x.moveTo(a,b+sy*24);x.lineTo(a,b);x.lineTo(a+sx*24,b);x.stroke();});
+ const p=t==null?.72:(t*.38)%1;g7T(x,G7Z('Reading receipt…','正在识别票据…'),370,412,'500',14,180,'#FFFFFF','center');
+ x.fillStyle='rgba(255,255,255,.22)';g4RR(x,290,426,160,8,4);x.fill();x.fillStyle='#8FC1F0';g4RR(x,290,426,Math.max(8,160*p),8,4);x.fill();
+ x.strokeStyle='#FFFFFF';x.lineWidth=4;x.beginPath();x.arc(370,505,27,0,Math.PI*2);x.stroke();g7Dot(x,370,505,20,'#FFFFFF');
+ /* arrow between */
+ g7Dot(x,525,330,24,'#FFFFFF');x.strokeStyle='#2F6BB0';x.lineWidth=3.5;x.beginPath();x.moveTo(514,330);x.lineTo(536,330);x.moveTo(528,321);x.lineTo(537,330);x.lineTo(528,339);x.stroke();
+ /* phone B: claim */
+ ph(560,96);x.fillStyle='#F6F9FE';g4RR(x,570,106,220,510,30);x.fill();
+ g7T(x,G7Z('New claim','新报销单'),588,150,'700',20,180,'#0F2747');
+ g7T(x,G7Z('Filled by AI, check and submit','AI 已填写，请核对后提交'),588,172,'400',12,184,'#5B7391');
+ [[G7Z('Merchant','商户'),G7Z('City hotel','城市酒店'),null],[G7Z('Amount','金额'),'S$ 642.00','96%'],[G7Z('Category','类别'),G7Z('Lodging','住宿'),'92%'],[G7Z('Date','日期'),G7Z('12 Mar','3月12日'),'98%']].forEach(([l,v,c],j)=>{const y=192+j*66;
+  x.fillStyle='#FFFFFF';g4RR(x,582,y,196,56,12);x.fill();x.strokeStyle='#E2EAF4';x.lineWidth=1.5;x.stroke();
+  g7T(x,l,596,y+21,'400',11,110,'#5B7391');g7T(x,v,596,y+43,'600',15,c?110:170,'#0F2747');if(c)g7Chip(x,c,766,y+17,G7OK[0],G7OK[1],12,'right');});
+ x.fillStyle='#0F2747';g4RR(x,582,470,196,44,22);x.fill();g7T(x,G7Z('Submit claim','提交报销'),680,498,'600',15,170,'#FFFFFF','center');
+ x.fillStyle='#C9D4E4';g4RR(x,645,592,70,5,3);x.fill();
+}},
+/* 03 a desktop monitor in a dark room, documents coming in */
+tfin:{img:'tfin',anim:1,rest:null,draw(x,t){
+ x.fillStyle=g7Lin(x,0,0,1050,675,[[0,'#0F2747'],[1,'#24548F']]);x.fillRect(0,0,1050,675);
+ x.fillStyle='rgba(255,255,255,.045)';for(let a=0;a<1050;a+=45)x.fillRect(a,0,1,675);for(let b=0;b<675;b+=45)x.fillRect(0,b,1050,1);
+ g7Dot(x,525,290,330,'rgba(94,154,216,.16)');
+ g7Soft(x,395,584,260,16,8,30,.5,12,'#DDE5EF');
+ x.beginPath();x.moveTo(482,508);x.lineTo(568,508);x.lineTo(584,586);x.lineTo(466,586);x.closePath();x.fillStyle=g7Lin(x,0,508,0,586,[[0,'#AFC0D4'],[1,'#D6E0EB']]);x.fill();
+ x.fillStyle='#DDE5EF';g4RR(x,395,584,260,16,8);x.fill();
+ x.fillStyle='#F4F7FB';g4RR(x,170,40,710,472,18);x.fill();
+ const im=g7Img('tfin');if(im)x.drawImage(im,186,56,678,436);else{x.fillStyle='#EAF1F9';x.fillRect(186,56,678,436);}
+ if(t!=null){const p=(t*.22)%1.6;if(p<1){const gx=186-260+p*(678+520);x.save();x.beginPath();x.rect(186,56,678,436);x.clip();
+  x.fillStyle=g7Lin(x,gx,0,gx+260,0,[[0,'rgba(255,255,255,0)'],[.5,'rgba(255,255,255,.28)'],[1,'rgba(255,255,255,0)']]);x.fillRect(gx,56,260,436);x.restore();}}
+ /* incoming documents */
+ g7Card(x,52,372,236,124,18);x.fillStyle='#E8F0FA';g4RR(x,72,392,44,44,12);x.fill();
+ x.strokeStyle='#2F6BB0';x.lineWidth=2.5;x.lineJoin='round';x.beginPath();x.rect(81,404,26,19);x.moveTo(81,405);x.lineTo(94,415);x.lineTo(107,405);x.stroke();
+ g7T(x,G7Z('Supplier email','供应商邮件'),128,410,'600',15,146,'#0F2747');g7T(x,G7Z('+ contract PDF','+ 合同 PDF'),128,430,'400',13,146,'#5B7391');
+ g7Chip(x,G7Z('2 fields to check','2 项待核对'),72,454,G7WARN[0],G7WARN[1],13);
+ g7Card(x,842,86,182,104,18);g7T(x,G7Z('Premium','溢价'),862,118,'400',13,140,'#5B7391');g7T(x,'USD 4.50/MT',862,148,'700',20,144,'#0F2747');
+ g7Chip(x,G7Z('AI read · 82%','AI 识别 · 82%'),862,160,G7OK[0],G7OK[1],12);
+}},
+/* 04 a tablet showing a drone photo of a building, with defects boxed */
+facade:{anim:1,rest:null,draw(x,t){
+ x.fillStyle=g7Lin(x,0,0,0,675,[[0,'#D8E9FA'],[1,'#F4F8FD']]);x.fillRect(0,0,1050,675);
+ [[90,120,60],[140,112,44],[40,128,40],[930,560,70],[990,548,48],[880,572,44]].forEach(([a,b,r])=>g7Dot(x,a,b,r,'rgba(255,255,255,.85)'));
+ g7Soft(x,150,70,750,520,34,40,.28,18,'#14233A');x.fillStyle='#14233A';g4RR(x,150,70,750,520,34);x.fill();g7Dot(x,160,330,3,'#3A4A63');
+ x.save();g4RR(x,170,90,710,480,20);x.clip();
+ x.fillStyle=g7Lin(x,0,90,0,570,[[0,'#CFE3F7'],[1,'#EEF5FC']]);x.fillRect(170,90,710,480);
+ x.fillStyle='#E6ECF3';x.fillRect(250,140,560,430);x.fillStyle='#D3DDE8';x.fillRect(250,140,560,14);
+ for(let r=0;r<5;r++)for(let c=0;c<7;c++){const wx=272+c*76,wy=172+r*76;x.fillStyle='#9DB8D6';x.fillRect(wx,wy,58,56);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(wx,wy,58,10);}
+ for(let r=0;r<6;r++){x.fillStyle='#D3DDE8';x.fillRect(250,160+r*76,560,6);}
+ x.fillStyle='#C7D3E0';x.fillRect(170,548,710,22);
+ if(t!=null){const y=150+((t*.25)%1)*400;x.fillStyle=g7Lin(x,0,y-40,0,y,[[0,'rgba(143,193,240,0)'],[1,'rgba(143,193,240,.35)']]);x.fillRect(250,y-40,560,40);x.fillStyle='rgba(47,107,176,.8)';x.fillRect(250,y-1,560,2);}
+ const pu=t==null?1:.7+.3*Math.abs(Math.sin(t*2));
+ [[480,250,96,80,'#F59E0B',G7Z('Crack 91%','裂缝 91%')],[648,396,86,86,'#E5484D',G7Z('Spalling 84%','剥落 84%')],[300,402,92,72,'#2FA36B',G7Z('Sealant 88%','密封胶 88%')]].forEach(([a,b,w,h,c,s])=>{
+  x.globalAlpha=pu;x.strokeStyle=c;x.lineWidth=4;x.strokeRect(a,b,w,h);x.globalAlpha=1;g7F(x,'600',13);const tw=x.measureText(s).width+16;x.fillStyle=c;x.fillRect(a-2,b-26,tw,24);x.fillStyle='#FFFFFF';x.fillText(s,a+6,b-9);});
+ g7F(x,'600',13);const lb=G7Z('Drone survey · rear elevation','无人机巡检 · 背立面'),lw=Math.min(330,x.measureText(lb).width+28);x.fillStyle='rgba(255,255,255,.9)';g4RR(x,186,104,lw,30,15);x.fill();g7T(x,lb,200,124,'600',13,lw-28,'#0F2747');
+ x.restore();
+ /* drone */
+ const dy=t==null?0:Math.sin(t*1.6)*6,X=965,Y=70+dy;x.setLineDash([4,7]);x.strokeStyle='rgba(47,107,176,.5)';x.lineWidth=2;x.beginPath();x.moveTo(X-20,Y+24);x.quadraticCurveTo(930,200,880,240);x.stroke();x.setLineDash([]);
+ x.strokeStyle='#14233A';x.lineWidth=4;x.beginPath();x.moveTo(X-30,Y-12);x.lineTo(X+30,Y+12);x.moveTo(X+30,Y-12);x.lineTo(X-30,Y+12);x.stroke();
+ [[-30,-12],[30,-12],[-30,12],[30,12]].forEach(([a,b])=>{x.strokeStyle='#5E9AD8';x.lineWidth=3;x.beginPath();x.arc(X+a,Y+b,13,0,Math.PI*2);x.stroke();});
+ x.fillStyle='#14233A';g4RR(x,X-14,Y-9,28,18,7);x.fill();g7Dot(x,X,Y+12,5,'#2F6BB0');
+}},
+/* 05 a large forecast chart, the way it is printed for the board */
+cash:{anim:1,rest:null,draw(x,t){
+ x.fillStyle='#F7FAFE';x.fillRect(0,0,1050,675);x.fillStyle='#E4ECF6';for(let a=24;a<1050;a+=30)for(let b=24;b<200;b+=30)x.fillRect(a,b,2,2);
+ g7T(x,G7Z('Group cash position','集团现金头寸'),64,92,'700',32,560,'#0F2747');
+ g7T(x,G7Z('12-month rolling forecast, confirmed weekly','12 个月滚动预测，每周确认'),64,124,'400',16,560,'#5B7391');
+ let cx=64;[G7Z('Variance agent','差异分析助手'),G7Z('AP/AR agent','应收应付助手'),G7Z('Scenario agent','情景模拟助手')].forEach(s=>{cx+=g7Chip(x,s,cx,146,'#E3EDF9','#1E4B82',13)+10;});
+ const X0=84,X1=986,Y0=218,Y1=574,mx=j=>X0+j*(X1-X0)/11,my=v=>Y1-v*(Y1-Y0);
+ x.fillStyle='#E3EAF3';for(let k=0;k<5;k++)x.fillRect(X0,Y0+k*(Y1-Y0)/4,X1-X0,1.5);
+ const mo=LANG==='zh'?['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ mo.forEach((m,j)=>g7T(x,m,mx(j),606,'400',14,70,'#5B7391','center'));
+ const A=[.42,.5,.46,.58,.55,.63,.6],F=[.6,.66,.62,.7,.74,.72],B=[.02,.04,.06,.08,.1,.12];
+ x.beginPath();x.moveTo(mx(0),Y1);A.forEach((v,j)=>x.lineTo(mx(j),my(v)));x.lineTo(mx(6),Y1);x.closePath();x.fillStyle=g7Lin(x,0,Y0,0,Y1,[[0,'rgba(47,107,176,.22)'],[1,'rgba(47,107,176,0)']]);x.fill();
+ x.beginPath();F.forEach((v,j)=>{const xx=mx(6+j),yy=my(v+B[j]);j?x.lineTo(xx,yy):x.moveTo(xx,yy);});for(let j=5;j>=0;j--)x.lineTo(mx(6+j),my(F[j]-B[j]));x.closePath();x.fillStyle='rgba(94,154,216,.16)';x.fill();
+ x.strokeStyle='#0F2747';x.lineWidth=4;x.lineJoin='round';x.lineCap='round';x.beginPath();A.forEach((v,j)=>j?x.lineTo(mx(j),my(v)):x.moveTo(mx(j),my(v)));x.stroke();
+ const pr=t==null?1:Math.min(1,((t*.3)%1.35)/1),n=pr*5;x.setLineDash([10,9]);x.strokeStyle='#2F6BB0';x.lineWidth=3.5;x.beginPath();x.moveTo(mx(6),my(F[0]));
+ for(let j=1;j<=5;j++){if(j<=n)x.lineTo(mx(6+j),my(F[j]));else{const f=n-(j-1);if(f>0)x.lineTo(mx(5+j)+f*(mx(6+j)-mx(5+j)),my(F[j-1]+f*(F[j]-F[j-1])));break;}}x.stroke();x.setLineDash([]);
+ const hj=Math.min(5,Math.floor(n)),hf=n-hj,hx=hj<5?mx(6+hj)+hf*(mx(7+hj)-mx(6+hj)):mx(11),hy=hj<5?my(F[hj]+hf*(F[hj+1]-F[hj])):my(F[5]);
+ g7Dot(x,hx,hy,t==null?7:7+3*Math.abs(Math.sin(t*3)),'rgba(47,107,176,.25)');g7Dot(x,hx,hy,5.5,'#2F6BB0');
+ x.setLineDash([5,6]);x.strokeStyle='#9AAEC6';x.lineWidth=2;x.beginPath();x.moveTo(mx(6),Y0-6);x.lineTo(mx(6),Y1);x.stroke();x.setLineDash([]);
+ g7Chip(x,G7Z('Today','今天'),mx(6)+8,Y0-12,'#0F2747','#FFFFFF',12);g7Dot(x,mx(6),my(A[6]),6,'#0F2747');
+ const lg=[[G7Z('Actual','实际'),'#0F2747',0],[G7Z('Forecast','预测'),'#2F6BB0',1]];let lx=986;g7F(x,'500',14);
+ lg.slice().reverse().forEach(([s,c,d])=>{const w=x.measureText(s).width;lx-=w;g7T(x,s,lx,200,'500',14,120,'#5B7391');lx-=30;x.strokeStyle=c;x.lineWidth=3.5;if(d)x.setLineDash([6,5]);x.beginPath();x.moveTo(lx,195);x.lineTo(lx+22,195);x.stroke();x.setLineDash([]);lx-=22;});
+}},
+/* 06 a chain of berth events, each block signed */
+chain:{anim:1,rest:null,draw(x,t){
+ x.fillStyle=g7Lin(x,0,0,1050,675,[[0,'#255C9E'],[1,'#6BA4DD']]);x.fillRect(0,0,1050,675);
+ x.fillStyle='rgba(255,255,255,.07)';for(let a=30;a<1050;a+=40)for(let b=30;b<675;b+=40){x.beginPath();x.arc(a,b,1.6,0,Math.PI*2);x.fill();}
+ g7T(x,G7Z('Demurrage, on chain','滞期费，全程上链'),64,92,'700',32,640,'#FFFFFF');
+ g7T(x,G7Z('Every berth event is recorded once and shared by all parties','每个靠泊环节只记录一次，各方共享'),64,124,'400',16,700,'rgba(255,255,255,.82)');
+ const C=[150,337,525,713,900],Y=330,s=58,on=3;
+ x.lineWidth=6;x.lineCap='round';for(let j=0;j<4;j++){x.strokeStyle=j<on-1?'rgba(255,255,255,.75)':'rgba(255,255,255,.3)';if(j>=on-1)x.setLineDash([3,12]);x.beginPath();x.moveTo(C[j]+s,Y+16);x.lineTo(C[j+1]-s,Y+16);x.stroke();x.setLineDash([]);}
+ if(t!=null){const p=(t*.45)%1,j=Math.floor(p*(on-1)),f=p*(on-1)-j,px=C[j]+s+f*(C[j+1]-C[j]-2*s);g7Dot(x,px,Y+16,13,'rgba(255,255,255,.35)');g7Dot(x,px,Y+16,7,'#FFFFFF');}
+ const nm=[G7Z('Pre-arrival','抵港前'),G7Z('Pre-berthing','靠泊前'),G7Z('Berthing','靠泊'),G7Z('Cargo operations','装卸作业'),G7Z('Unberthing','离泊')],hs=['0x8f3a…c21','0x1b7e…9d4','0x52c0…e7a','—','—'];
+ C.forEach((cx,j)=>{const a=j<on?1:.38;x.globalAlpha=a;
+  x.beginPath();x.moveTo(cx,Y-s);x.lineTo(cx+s,Y-s/2);x.lineTo(cx,Y);x.lineTo(cx-s,Y-s/2);x.closePath();x.fillStyle='#FFFFFF';x.fill();
+  x.beginPath();x.moveTo(cx-s,Y-s/2);x.lineTo(cx,Y);x.lineTo(cx,Y+s);x.lineTo(cx-s,Y+s/2);x.closePath();x.fillStyle='#DCE8F6';x.fill();
+  x.beginPath();x.moveTo(cx+s,Y-s/2);x.lineTo(cx,Y);x.lineTo(cx,Y+s);x.lineTo(cx+s,Y+s/2);x.closePath();x.fillStyle='#B4CBE8';x.fill();x.globalAlpha=1;
+  g7T(x,nm[j],cx,Y+s+48,'600',16,170,'#FFFFFF','center');g7T(x,hs[j],cx,Y+s+72,'400',13,160,'rgba(255,255,255,.72)','center');
+  g7F(x,'600',12);const cs=j<on?G7Z('On chain','已上链'):G7Z('Pending','待确认'),cw=x.measureText(cs).width+24;g7Chip(x,cs,cx-cw/2,Y+s+86,j<on?'#E3F5EA':'rgba(255,255,255,.22)',j<on?'#1E7A46':'#FFFFFF',12);});
+ let px0=64;[G7Z('Terminal','码头'),G7Z('Ship agent','船代'),G7Z('Customer','客户')].forEach(s=>{px0+=g7Chip(x,s,px0,598,'rgba(255,255,255,.18)','#FFFFFF',14)+10;});
+ g7T(x,G7Z('Same record for','共享同一记录：'),64,588,'400',13,300,'rgba(255,255,255,.75)');
+}},
+/* 07 the competency wheel, printed as a poster */
+cf:{anim:1,rest:0,draw(x,t){
+ x.fillStyle='#F9FBFE';x.fillRect(0,0,1050,675);
+ const CX=320,CY=338,P=[['#2F6BB0',G7Z('Core','核心')],['#5E9AD8',G7Z('Catalyst','赋能')],['#9CC3EC',G7Z('Commitment','承诺')]],g=.035,A0=-Math.PI/2;
+ const seg=(r0,r1,a0,a1,c)=>{x.beginPath();x.arc(CX,CY,r1,a0,a1);x.arc(CX,CY,r0,a1,a0,true);x.closePath();x.fillStyle=c;x.fill();};
+ const rot=t==null?0:t*.25;x.fillStyle='#C9D9EC';for(let k=0;k<48;k++){const a=rot+k*Math.PI/24;g7Dot(x,CX+Math.cos(a)*282,CY+Math.sin(a)*282,k%4===0?3.4:2,k%4===0?'#5E9AD8':'#C9D9EC');}
+ P.forEach(([c,n],j)=>{const a0=A0+j*2*Math.PI/3+g,a1=A0+(j+1)*2*Math.PI/3-g;seg(84,170,a0,a1,c);
+  for(let k=0;k<4;k++){const b0=a0+k*(a1-a0)/4+.012,b1=a0+(k+1)*(a1-a0)/4-.012;x.globalAlpha=.32+.14*k;seg(178,258,b0,b1,c);x.globalAlpha=1;}
+  const am=(a0+a1)/2;g7T(x,n,CX+Math.cos(am)*128,CY+Math.sin(am)*128+6,'700',15,96,j===2?'#0F2747':'#FFFFFF','center');});
+ g7Dot(x,CX,CY,76,'#0F2747');g7L(x,G7Z('Trade & investment','贸易与投资'),CX,CY-4,'700',16,120,22,2,'#FFFFFF','center');
+ g7T(x,G7Z('Competency model','能力框架'),650,118,'700',32,360,'#0F2747');
+ g7L(x,G7Z('One model, from new entrant to senior leader','一套框架，覆盖新入职员工到高级管理者'),650,152,'400',16,350,22,2,'#5B7391');
+ [[G7Z('Foundation','基础'),.25],[G7Z('Intermediate','中级'),.5],[G7Z('Advanced','高级'),.75],[G7Z('Expert','专家'),1]].forEach(([s,v],j)=>{const y=240+j*52;
+  g7T(x,s,650,y+11,'600',16,140,'#0F2747');x.fillStyle='#E3EAF3';g4RR(x,800,y,200,12,6);x.fill();x.fillStyle='#2F6BB0';g4RR(x,800,y,200*v,12,6);x.fill();});
+ [[0,G7Z('Core: fundamental activities','核心：基础业务能力')],[1,G7Z('Catalyst: powering efficiency','赋能：提升效率')],[2,G7Z('Commitment: securing the future','承诺：面向未来')]].forEach(([j,s],k)=>{const y=480+k*36;
+  x.fillStyle=P[j][0];g4RR(x,650,y-13,16,16,4);x.fill();g7T(x,s,676,y,'400',15,330,'#0F2747');});
+}},
+/* 08 finance operating model, drawn as the classic house */
+hosp:{anim:1,rest:null,draw(x,t){
+ x.fillStyle=g7Lin(x,0,0,0,675,[[0,'#EAF2FB'],[1,'#D8E6F6']]);x.fillRect(0,0,1050,675);
+ g7F(x,'600',14);const tg=G7Z('Target operating model','目标运营模式'),tw=Math.min(260,x.measureText(tg).width+28);x.fillStyle='#FFFFFF';g4RR(x,40,36,tw,32,16);x.fill();g7T(x,tg,54,57,'600',14,tw-28,'#1E4B82');
+ x.beginPath();x.moveTo(525,58);x.lineTo(855,192);x.lineTo(195,192);x.closePath();x.fillStyle='#0F2747';x.fill();
+ g7T(x,G7Z('Finance vision & strategy','财务愿景与战略'),525,166,'700',21,400,'#FFFFFF','center');
+ x.fillStyle='#2F6BB0';g4RR(x,205,202,640,40,8);x.fill();g7T(x,G7Z('Business partnering & insight','业务伙伴与决策支持'),525,228,'600',16,600,'#FFFFFF','center');
+ const on=t==null?-1:Math.floor(t/1.3)%4;
+ [G7Z('Record to report','核算到报告'),G7Z('Procure to pay','采购到付款'),G7Z('Order to cash','订单到收款'),G7Z('Planning & analysis','计划与分析')].forEach((s,j)=>{const X=215+j*160;
+  x.fillStyle='#FFFFFF';g4RR(x,X,252,140,218,10);x.fill();x.fillStyle=j===on?'#2F6BB0':'#5E9AD8';g4RR(x,X,252,140,14,7);x.fill();
+  g7L(x,s,X+70,318,'600',16,116,22,2,'#0F2747','center');x.fillStyle='#E3EAF3';[0,1,2].forEach(k=>{g4RR(x,X+22,380+k*22,96-k*18,8,4);x.fill();});});
+ [['#8DB8E6',G7Z('People & capability','人员与能力')],['#AFCDEE',G7Z('Process & controls','流程与控制')],['#C9DCF1',G7Z('Data & technology','数据与技术')]].forEach(([c,s],j)=>{const y=482+j*42;
+  x.fillStyle=c;g4RR(x,205,y,640,34,8);x.fill();g7T(x,s,525,y+23,'600',15,600,'#0F2747','center');});
+}},
+/* 09 diagnostic: where the operating model is today against where it needs to be */
+itd:{anim:1,rest:null,draw(x,t){
+ x.fillStyle='#FFFFFF';x.fillRect(0,0,1050,675);x.fillStyle='#0F2747';x.fillRect(0,0,380,675);
+ g7Dot(x,60,640,180,'rgba(94,154,216,.12)');
+ const tn=g7L(x,G7Z('Operating model diagnostic','运营模式诊断'),48,120,'700',34,300,42,3,'#FFFFFF');
+ g7L(x,G7Z('Current and target maturity across six areas','六大领域的现状与目标成熟度'),48,120+tn*42+18,'400',16,290,22,3,'rgba(255,255,255,.75)');
+ x.fillStyle='rgba(94,154,216,.55)';g4RR(x,48,520,22,16,4);x.fill();g7T(x,G7Z('Today','现状'),82,533,'500',15,260,'#FFFFFF');
+ x.setLineDash([5,4]);x.strokeStyle='#FFFFFF';x.lineWidth=2;x.strokeRect(49,561,20,14);x.setLineDash([]);g7T(x,G7Z('Target','目标'),82,574,'500',15,260,'#FFFFFF');
+ const CX=715,CY=345,R=222,N=6,ang=k=>-Math.PI/2+k*2*Math.PI/N,pt=(k,v)=>[CX+Math.cos(ang(k))*R*v,CY+Math.sin(ang(k))*R*v];
+ for(let l=1;l<=5;l++){x.beginPath();for(let k=0;k<N;k++){const [a,b]=pt(k,l/5);k?x.lineTo(a,b):x.moveTo(a,b);}x.closePath();x.strokeStyle='#E3EAF3';x.lineWidth=1.5;x.stroke();}
+ for(let k=0;k<N;k++){const [a,b]=pt(k,1);x.beginPath();x.moveTo(CX,CY);x.lineTo(a,b);x.stroke();}
+ const poly=(V,s)=>{x.beginPath();V.forEach((v,k)=>{const [a,b]=pt(k,v*s/5);k?x.lineTo(a,b):x.moveTo(a,b);});x.closePath();};
+ const TG=[4.3,4.5,4,4.4,4.2,4],CU=[2.6,3,2,2.3,1.8,2.8],s=t==null?1:.92+.08*Math.sin(t*1.5);
+ poly(TG,1);x.fillStyle='rgba(15,39,71,.05)';x.fill();x.setLineDash([7,6]);x.strokeStyle='#0F2747';x.lineWidth=2.5;x.stroke();x.setLineDash([]);
+ poly(CU,s);x.fillStyle='rgba(47,107,176,.32)';x.fill();x.strokeStyle='#2F6BB0';x.lineWidth=3;x.stroke();
+ CU.forEach((v,k)=>{const [a,b]=pt(k,v*s/5);g7Dot(x,a,b,5.5,'#2F6BB0');});
+ const nm=[G7Z('Strategy','战略'),G7Z('People','人员'),G7Z('Process','流程'),G7Z('Service delivery','服务交付'),G7Z('Tools & data','工具与数据'),G7Z('Governance','治理')];
+ nm.forEach((s,k)=>{const c=Math.cos(ang(k)),[a,b]=pt(k,1.1);const al=Math.abs(c)<.2?'center':c>0?'left':'right';g7T(x,s,a,b+(Math.sin(ang(k))<-.5?-2:Math.sin(ang(k))>.5?16:6),'600',16,al==='center'?220:150,'#0F2747',al);});
+}},
+/* 10 a map of the region with the two waves of market entry */
+fnb:{anim:1,rest:null,draw(x,t){
+ const L0=92,L1=128,A1=22,A0=-10,px=l=>(l-L0)/(L1-L0)*1050,py=a=>(A1-a)/(A1-A0)*675;
+ x.fillStyle='#D6E7F8';x.fillRect(0,0,1050,675);x.fillStyle='rgba(255,255,255,.45)';for(let l=95;l<128;l+=5)x.fillRect(px(l),0,1,675);for(let a=-10;a<=22;a+=5)x.fillRect(0,py(a),1050,1);
+ const land=[[[92,22],[92,21],[94,19],[94.5,16],[97.5,16],[98.5,13],[98.3,10],[98.6,8],[99.5,6.5],[100.3,5],[101,3],[102.5,1.8],[103.5,1.3],[104.2,1.5],[103.4,4],[103.1,5.5],[102,6.2],[101,6.9],[100.3,8],[99.9,9.5],[99.2,10.5],[100,12.5],[100.6,13.4],[101,12.7],[102.5,12],[103.5,10.6],[104.8,10.5],[104.8,8.6],[106.5,9.5],[107.5,10.5],[109.2,11.6],[109.3,13],[108.8,15.5],[107,17],[106,18.5],[106.7,20.5],[108,21.5],[110,22]],
+  [[95.3,5.6],[97.5,5.2],[100,2.5],[103.8,-1],[106,-3],[106,-5.8],[104.5,-5.8],[102,-4],[100.4,-1],[98.7,1.7],[95.5,4.7]],
+  [[105.2,-6.8],[106.8,-6],[110.5,-6.9],[112.6,-6.9],[114.5,-7.8],[114.4,-8.6],[110,-8.1],[106.5,-7.4]],
+  [[109,1.8],[109.7,2],[111,2.6],[113,3.2],[114.5,4.6],[115.5,5.2],[116.8,7],[117.7,5.8],[119,5],[118,4.3],[117.8,2],[118.8,1],[117.5,0],[116.6,-2],[116.4,-3.7],[114.5,-3.9],[113,-3.2],[111.5,-3],[110.2,-2.8],[110,-1.4],[109,0]],
+  [[119.5,-5.5],[119.3,-3],[119.8,0],[120.5,1.2],[124.8,1.5],[124.5,.6],[121,.4],[121.5,-1],[123.3,-.9],[121.5,-2],[122.5,-4.7],[121,-3.2],[120.4,-5.6]],
+  [[120.6,18.5],[122.2,18.5],[122.3,16.5],[121.6,15.5],[122,14],[124,13.7],[124.1,12.6],[122.5,13.3],[121,13.6],[120.6,14.5],[119.8,16.3]],
+  [[122,7],[123.5,8.5],[125.3,9.7],[126.5,7.5],[126,6.2],[125.3,5.6],[124,6.6],[122.2,6.9]]];
+ land.forEach(P=>{x.beginPath();P.forEach(([l,a],j)=>j?x.lineTo(px(l),py(a)):x.moveTo(px(l),py(a)));x.closePath();x.fillStyle='#FBFDFF';x.fill();x.strokeStyle='#B9CFE8';x.lineWidth=2;x.lineJoin='round';x.stroke();});
+ const SG=[px(103.8),py(1.35)],T=[[101.7,3.14,G7Z('Kuala Lumpur','吉隆坡'),1,'right',-12,4],[106.8,-6.2,G7Z('Jakarta','雅加达'),1,'center',0,26],[100.5,13.75,G7Z('Bangkok','曼谷'),1,'right',-12,4],[106.7,10.8,G7Z('Ho Chi Minh City','胡志明市'),2,'left',14,5],[121,14.6,G7Z('Manila','马尼拉'),2,'left',14,-10]];
+ T.forEach(([l,a,n,w],j)=>{const X=px(l),Y=py(a),mx=(SG[0]+X)/2,my=(SG[1]+Y)/2,dx=X-SG[0],dy=Y-SG[1],d=Math.hypot(dx,dy),qx=mx-dy/d*d*.18,qy=my+dx/d*d*.18;
+  x.strokeStyle=w===1?'#0F2747':'#2F6BB0';x.lineWidth=w===1?3:2.5;if(w===2)x.setLineDash([8,7]);x.beginPath();x.moveTo(SG[0],SG[1]);x.quadraticCurveTo(qx,qy,X,Y);x.stroke();x.setLineDash([]);
+  if(t!=null){const p=((t*.35)+j*.21)%1,u=1-p,bx=u*u*SG[0]+2*u*p*qx+p*p*X,by=u*u*SG[1]+2*u*p*qy+p*p*Y;g7Dot(x,bx,by,5,w===1?'#0F2747':'#2F6BB0');}});
+ T.forEach(([l,a,n,w,al,ox,oy])=>{const X=px(l),Y=py(a);if(w===1)g7Dot(x,X,Y,8,'#0F2747');else{g7Dot(x,X,Y,8,'#FFFFFF');x.strokeStyle='#2F6BB0';x.lineWidth=3;x.beginPath();x.arc(X,Y,7,0,Math.PI*2);x.stroke();}
+  g7T(x,n,X+ox,Y+oy,'600',16,170,'#0F2747',al);});
+ g7Dot(x,SG[0],SG[1],15,'rgba(15,39,71,.15)');g7Dot(x,SG[0],SG[1],10,'#0F2747');g7Dot(x,SG[0],SG[1],4,'#FFFFFF');
+ g7T(x,G7Z('Singapore','新加坡'),SG[0]+16,SG[1]+22,'700',16,140,'#0F2747');
+ g7Card(x,890,28,140,84,14);g7Dot(x,912,58,7,'#0F2747');g7T(x,G7Z('Wave 1','第一阶段'),926,64,'500',15,94,'#0F2747');
+ g7Dot(x,912,88,7,'#FFFFFF');x.strokeStyle='#2F6BB0';x.lineWidth=3;x.beginPath();x.arc(912,88,6,0,Math.PI*2);x.stroke();g7T(x,G7Z('Wave 2','第二阶段'),926,94,'500',15,94,'#0F2747');
+ g7Card(x,36,546,320,94,16);g7T(x,G7Z('Southeast Asia expansion','东南亚扩张'),58,584,'700',22,276,'#0F2747');g7T(x,G7Z('Market entry in two waves','分两个阶段进入市场'),58,612,'400',15,276,'#5B7391');
+}}
+};
+function g7Scale(){return (G4.W||innerWidth)<700?1:1.4;}
+function g7Draw(i,t){const a=G7.arts[i];if(!a)return;const s=a.s,x=a.x;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,a.c.width,a.c.height);x.setTransform(s,0,0,s,0,0);x.textBaseline='alphabetic';
+ try{a.def.draw(x,t);}catch(e){}a.t.needsUpdate=true;G4.dirty=1;}
+function g4Art(i){const k=GAL[i],def=G7ART[k];if(!def)return g4Poster(i);const s=g7Scale(),c=document.createElement('canvas');c.width=Math.round(1050*s);c.height=Math.round(675*s);
+ const a={c,x:c.getContext('2d'),s,def,k};a.t=g4Tex(c,false);G7.arts[i]=a;
+ if(def.img&&!G7.img[def.img]&&SHOTS[def.img]){const im=new Image();G7.img[def.img]=im;im.onload=()=>{G7.arts.forEach((b,j)=>{if(b&&b.def.img===def.img)g7Draw(j,j===G7.cur?G7.tn:b.def.rest);});};im.src=SHOTS[def.img];}
+ g7Draw(i,def.rest);return a.t;}
+/* the project in front of you moves a little; the rest stay still */
+function g7Tick(now){if(reduce||!G4.ok)return;const i=Math.max(0,Math.min(G3N()-1,Math.round(G4.xs))),near=Math.abs(G4.xs-i)<.35;
+ const want=near?i:-1;if(want!==G7.cur){const o=G7.cur;G7.cur=want;if(o>=0&&G7.arts[o])g7Draw(o,G7.arts[o].def.rest);G7.t0=now;}
+ if(G7.cur>=0){const a=G7.arts[G7.cur];if(a&&a.def.anim&&now-G7.last>40){G7.last=now;G7.tn=(now-G7.t0)/1000+.6;g7Draw(G7.cur,G7.tn);}}}
+
 function g4Wall(){const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#E3ECF7');g.addColorStop(.05,'#EAF1F9');g.addColorStop(.3,'#F5F8FD');g.addColorStop(.88,'#EDF2F9');x.fillStyle=g;x.fillRect(0,0,1024,1024);
  x.fillStyle='#DCE6F2';x.fillRect(0,0,1024,10);x.fillStyle='#E4ECF6';x.fillRect(0,10,1024,4);
@@ -4983,7 +5223,7 @@ function g4EndWall(){const c=document.createElement('canvas');c.width=2048;c.hei
  const g=x.createLinearGradient(0,300,0,820);g.addColorStop(0,'rgba(30,75,130,.9)');g.addColorStop(1,'rgba(94,154,216,.55)');x.fillStyle=g;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(s,1024,560+fs*.36);
  return g4Tex(c,true);}
 function g4Labels(){if(!G4.ok)return;G4.frames.forEach((f,i)=>{const o=f.lab.material.map;f.lab.material.map=g4Plaque(i);f.lab.material.needsUpdate=true;o&&o.dispose();
-  if(!SHOTS[GAL[i]]){const a=f.pr.material.map;f.pr.material.map=g4Poster(i);f.pr.material.needsUpdate=true;a&&a.dispose();}});
+  if(G7.arts[i])g7Draw(i,i===G7.cur?G7.tn:G7.arts[i].def.rest);else if(!SHOTS[GAL[i]]){const a=f.pr.material.map;f.pr.material.map=g4Poster(i);f.pr.material.needsUpdate=true;a&&a.dispose();}});
  if(G4.end){const o=G4.end.material.map;G4.end.material.map=g4EndWall();G4.end.material.needsUpdate=true;o&&o.dispose();}G4.dirty=1;}
 
 /* ---------- scene ---------- */
@@ -5023,7 +5263,7 @@ function g4Fit(){if(G4.fit)return G4.fit;const W=G4.W,H=G4.H,ph=W<700||W<H,top=p
  const BH=G4PH+G4GAP+G4LH,fh=(H-top-bot)/H*(ph?.92:.8),fw=ph?.92:.76;
  const d=Math.max((G4PW/2)/(fw*th),(BH/2)/(fh*tv));
  const shiftPx=(top-bot)/2,dy=shiftPx*2*d*tv/H;/* block centre sits this far below the eye so it appears centred in the free space */
- return G4.fit={d,dy,yaw:ph?-.1:G4YAW};}
+ return G4.fit={d,dy,yaw:G4YAW};}
 /* you stand in front of the wall facing the piece, turned a little towards the way you are walking */
 function g4Pose(x){const N=G3N(),{d,dy,yaw}=g4Fit(),cy=G4PY-(G4GAP+G4LH)/2,px=Math.max(-.6,Math.min(N-1+.6,x));
  return {x:px*G4S+Math.sin(yaw)*d,y:cy+dy,z:.035+Math.cos(yaw)*d,yaw};}
@@ -5038,7 +5278,7 @@ function g4Apply(p,back){const c=G4.cam;c.position.set(p.x-Math.sin(p.yaw)*back*
 function g4Tick(now){G4.run=0;if(!G4.vis)return;const dt=Math.min(.05,(now-G4.last)/1000);G4.last=now;
  G4.x=g4X();const k=reduce?1:1-Math.exp(-dt/.28);const before=G4.xs;G4.xs+=(G4.x-G4.xs)*k;if(Math.abs(G4.x-G4.xs)<1e-4)G4.xs=G4.x;
  let back=0;if(G4.intro){const t=Math.min(1,(now-G4.intro.t0)/G4.intro.dur);back=2.2*(1-(1-Math.pow(2,-10*t)));if(t>=1)G4.intro=null;G4.dirty=1;}
- if(G4.dirty||before!==G4.xs){g4Apply(g4Pose(G4.xs),back);G4.r.render(G4.sc,G4.cam);G4.dirty=0;}
+ g7Tick(now);if(G4.dirty||before!==G4.xs){g4Apply(g4Pose(G4.xs),back);G4.r.render(G4.sc,G4.cam);G4.dirty=0;}
  const i=Math.max(0,Math.min(G3N()-1,Math.round(G4.xs)));if(i!==galP){galP=i;g4Text();}
  if(G4.hint&&G4.x>.35){G4.hint=0;$('#g4hint').classList.add('gone');}
  G4.run=requestAnimationFrame(g4Tick);}
